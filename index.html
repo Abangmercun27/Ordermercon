@@ -1448,7 +1448,7 @@
                                         <span>Pilih Video dari Galeri</span>
                                         <input type="file" id="prodVideoFileInput" accept="video/*" onchange="handleLocalVideoUpload(event, 'prodVideo', 'prodVideoPreviewBox')" class="hidden">
                                     </label>
-                                    <input type="text" id="prodVideo" oninput="updateVideoPreviewFromInput('prodVideo', 'prodVideoPreviewBox')" placeholder="Cth: https://.../video.mp4 atau https://youtu.be/..." class="flex-1 px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500">
+                                    <input type="text" id="prodVideo" oninput="updateVideoPreviewFromInput('prodVideo', 'prodVideoPreviewBox')" placeholder="Tampal link asal YouTube, Google Drive, atau URL MP4..." class="flex-1 px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500">
                                 </div>
                                 <div id="prodVideoPreviewBox" class="hidden mt-2 flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-lg p-2">
                                     <div class="flex items-center gap-2.5 min-w-0">
@@ -3164,8 +3164,12 @@
 
         function getGoogleDriveEmbedUrl(url) {
             if (!url) return "";
-            const match = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=download&)?id=)([a-zA-Z0-9_-]+)/);
-            return match && match[1] ? `https://drive.google.com/file/d/${match[1]}/preview` : "";
+            const raw = String(url).trim();
+            if (!/drive\.google\.com/i.test(raw)) return "";
+            const filePathMatch = raw.match(/drive\.google\.com\/file\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]+)/i);
+            const idParamMatch = raw.match(/[?&]id=([a-zA-Z0-9_-]+)/i);
+            const fileId = (filePathMatch && filePathMatch[1]) || (idParamMatch && idParamMatch[1]) || "";
+            return fileId ? `https://drive.google.com/file/d/${fileId}/preview` : "";
         }
 
         function stopActiveProductVideo() {
