@@ -34,7 +34,7 @@
     </script>
     <style>
         html, body {
-            overflow-x: hidden !important;
+            overflow-x: clip !important;
             max-width: 100vw !important;
             width: 100%;
             position: relative;
@@ -369,7 +369,7 @@
     </div>
 
     <!-- KANDUNGAN UTAMA -->
-    <div id="appViewportContainer" class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 overflow-x-hidden transition-all duration-300">
+    <div id="appViewportContainer" class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 overflow-x-clip transition-all duration-300">
 
         <!-- HEADER / NAVBAR -->
         <header class="relative z-30 overflow-hidden mt-3 pt-4 pb-6 sm:pt-5 sm:pb-8 px-4 min-h-[210px] sm:min-h-[250px] rounded-2xl header-fireworks-bg border border-amber-500/45 shadow-2xl shadow-red-950/50 flex flex-col items-center justify-center text-center gap-2 sm:gap-2.5">
@@ -664,15 +664,15 @@
             </button>
         </div>
 
-        <!-- Baris Butang Troli di Bawah Bar Semak Pesanan -->
-        <div class="relative z-20 flex items-center justify-start gap-2">
+        <!-- Butang Troli: Mula di bawah Header, Terapung bila Scroll -->
+        <div class="sticky top-3 z-[70] flex justify-end pointer-events-none mb-2">
             <button type="button" onclick="toggleCartModal()"
                 aria-label="Troli Pesanan"
                 title="Lihat Troli Pesanan"
-                class="relative h-9 px-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 border border-amber-300/80 text-slate-950 text-xs font-black flex items-center gap-1.5 shadow-md whitespace-nowrap transition active:scale-95">
+                class="pointer-events-auto h-10 px-3.5 rounded-full bg-amber-500 hover:bg-amber-400 border-2 border-amber-200 text-slate-950 text-xs font-black flex items-center gap-2 shadow-2xl shadow-amber-500/30 whitespace-nowrap transition active:scale-95">
                 <i class="fa-solid fa-cart-shopping text-sm"></i>
-                <span>TROLI</span>
-                <span id="headerCartCount" class="min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-black flex items-center justify-center shadow">0</span>
+                <span id="headerCartCount" class="min-w-[20px] h-[20px] px-1 rounded-full bg-red-600 text-white text-[11px] font-black flex items-center justify-center shadow">0</span>
+                <span id="headerCartTotalPreview" class="px-2 py-0.5 rounded-full bg-slate-950/20 text-slate-950 font-black text-[11px]">RM 0.00</span>
             </button>
         </div>
 
@@ -1021,10 +1021,15 @@
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-300 mb-1">Gambar Bukti Selesai *</label>
                                 <div class="flex items-center gap-2">
-                                    <label class="flex-1 px-3 py-2 bg-slate-800 hover:bg-slate-700 border border-emerald-500/40 text-emerald-300 font-bold text-[11px] rounded-xl cursor-pointer flex items-center justify-center gap-1.5 transition active:scale-95">
-                                        <i class="fa-solid fa-camera"></i>
-                                        <span>Muat Naik Gambar Bukti</span>
+                                    <label class="flex-1 px-2.5 py-2 bg-slate-800 hover:bg-slate-700 border border-emerald-500/40 text-emerald-300 font-bold text-[11px] rounded-xl cursor-pointer flex items-center justify-center gap-1.5 transition active:scale-95 whitespace-nowrap">
+                                        <i class="fa-regular fa-image"></i>
+                                        <span>Muat Naik Galeri</span>
                                         <input type="file" id="agentProofFileInput" accept="image/*" onchange="handleLocalImageUpload(event, 'agentProofImageInput', 'agentProofPreviewBox', 500, 0.78)" class="hidden">
+                                    </label>
+                                    <label class="px-3 py-2 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/60 text-emerald-200 font-bold text-[11px] rounded-xl cursor-pointer flex items-center justify-center gap-1.5 transition active:scale-95 whitespace-nowrap" title="Buka kamera untuk tangkap gambar terus">
+                                        <i class="fa-solid fa-camera text-sm"></i>
+                                        <span>Kamera</span>
+                                        <input type="file" id="agentProofCameraInput" accept="image/*" capture="environment" onchange="handleLocalImageUpload(event, 'agentProofImageInput', 'agentProofPreviewBox', 500, 0.78)" class="hidden">
                                     </label>
                                     <input type="hidden" id="agentProofImageInput" value="">
                                 </div>
@@ -1035,7 +1040,7 @@
                                 <img src="" alt="Pratonton Bukti" class="w-12 h-12 rounded-lg object-cover border border-emerald-500/40">
                                 <span class="text-[11px] text-emerald-300 font-semibold">Gambar bukti sedia dihantar!</span>
                             </div>
-                            <button type="button" onclick="clearUploadedImageField('agentProofImageInput', 'agentProofFileInput', 'agentProofPreviewBox')" class="px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 text-[11px] font-bold">
+                            <button type="button" onclick="clearUploadedImageField('agentProofImageInput', 'agentProofFileInput', 'agentProofPreviewBox'); const camInp = document.getElementById('agentProofCameraInput'); if (camInp) camInp.value = '';" class="px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 text-[11px] font-bold">
                                 Buang
                             </button>
                         </div>
@@ -3351,9 +3356,11 @@
         }
 
         function updateCartBadges() {
-            const { totalQty } = calculateCartTotals();
+            const { totalQty, finalTotal } = calculateCartTotals();
             const headerCount = document.getElementById("headerCartCount");
+            const headerTotalPreview = document.getElementById("headerCartTotalPreview");
             if (headerCount) headerCount.textContent = totalQty;
+            if (headerTotalPreview) headerTotalPreview.textContent = `RM ${finalTotal.toFixed(2)}`;
         }
 
         function renderCart() {
@@ -4005,6 +4012,8 @@ ${semakLink}${footerNote ? `\n\n_${footerNote}_` : ""}`;
             const codeInput = document.getElementById("agentOrderCodeInput");
             if (codeInput) codeInput.value = "";
             clearUploadedImageField("agentProofImageInput", "agentProofFileInput", "agentProofPreviewBox");
+            const camInpReset = document.getElementById("agentProofCameraInput");
+            if (camInpReset) camInpReset.value = "";
 
             renderOrderTrackList();
             renderPurchaseHistory();
