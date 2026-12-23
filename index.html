@@ -3523,6 +3523,8 @@
             }
 
             const footerNote = (storeInfo.shopFooterNote || "").trim();
+            const baseUrl = window.location.href.split("?")[0].split("#")[0];
+            const semakLink = `${baseUrl}?semak=${encodeURIComponent(orderNo)}`;
             const waMessage =
 `*PESANAN BARU - ABANG MERCUN (TELUK GONG)* 🧨
 No. Order: *${orderNo}*
@@ -3534,7 +3536,10 @@ Bayaran: ${paymentMethod}${buyerRefRaw ? `\nRujukan: ${buyerRefRaw}` : ""}
 *SENARAI ITEM:*
 ${itemsLines}
 ${promoText}
-*JUMLAH ANGGARAN: RM ${totals.finalTotal.toFixed(2)}*${totals.hasTbd ? " (+ Item TBD)" : ""}${footerNote ? `\n\n_${footerNote}_` : ""}`;
+*JUMLAH ANGGARAN: RM ${totals.finalTotal.toFixed(2)}*${totals.hasTbd ? " (+ Item TBD)" : ""}
+
+🔗 *Semak & Sahkan Pesanan (Ejen):*
+${semakLink}${footerNote ? `\n\n_${footerNote}_` : ""}`;
 
             const hasReferral = normalizedRef.length > 0;
             const appliedCommRate = hasReferral ? Number(COMMISSION_RATE_PERCENT) || 0 : 0;
@@ -3598,6 +3603,30 @@ ${promoText}
                 }
             } catch (e) {
                 console.warn("Ralat membaca parameter pautan rujukan:", e);
+            }
+        }
+
+        // Kesan pautan terus ke tab SEMAK PESANAN (?semak=NO_ORDER)
+        function detectOrderTrackFromUrl() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const orderParam = (params.get("semak") || params.get("order") || "").trim();
+                if (!orderParam) return;
+
+                // Tutup pop-up panduan mula supaya ejen terus nampak tab Semak Pesanan
+                const welcomeModal = document.getElementById("welcomeGuideModal");
+                if (welcomeModal) welcomeModal.classList.add("hidden");
+
+                const searchInput = document.getElementById("orderTrackSearchInput");
+                if (searchInput) searchInput.value = orderParam;
+
+                const trackModal = document.getElementById("orderTrackModal");
+                if (trackModal) {
+                    trackModal.classList.remove("hidden");
+                    renderOrderTrackList();
+                }
+            } catch (e) {
+                console.warn("Ralat membaca parameter pautan semak pesanan:", e);
             }
         }
 
@@ -5068,6 +5097,7 @@ ${promoText}
             drawLuckyWheel(0);
             initFireworksAnimation();
             initRandomFlyingBanners();
+            detectOrderTrackFromUrl();
         }
 
         if (document.readyState === "loading") {
