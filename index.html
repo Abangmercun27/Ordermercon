@@ -1163,7 +1163,7 @@
 
                 <div id="mediaSlideVideo" class="hidden w-full flex flex-col items-center justify-center p-2 sm:p-4 gap-2.5">
                     <video id="mediaModalVideoEl" controls playsinline preload="metadata" class="hidden w-full max-h-[75vh] rounded-xl bg-black shadow-lg"></video>
-                    <iframe id="mediaModalIframe" src="" title="Video Produk" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"
+                    <iframe id="mediaModalIframe" src="" title="Video Produk" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"
                         class="hidden w-full h-[65vh] sm:h-[75vh] min-h-[380px] rounded-xl bg-black shadow-lg border-0"></iframe>
                     <a id="mediaModalExternalLink" href="#" target="_blank" rel="noopener noreferrer"
                         class="hidden px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] sm:text-xs font-bold text-amber-300 flex items-center gap-1.5 transition">
@@ -3156,8 +3156,10 @@
 
         function getYouTubeEmbedUrl(url) {
             if (!url) return "";
-            const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-            return match && match[1] ? `https://www.youtube.com/embed/${match[1]}?autoplay=1&rel=0` : "";
+            const raw = String(url).trim();
+            const match = raw.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+            if (!match || !match[1]) return "";
+            return `https://www.youtube.com/embed/${match[1]}?autoplay=1&rel=0&playsinline=1`;
         }
 
         function getGoogleDriveEmbedUrl(url) {
