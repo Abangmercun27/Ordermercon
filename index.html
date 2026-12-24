@@ -502,6 +502,11 @@
                             <i class="fa-solid fa-magnifying-glass-location text-sky-400"></i>
                             <span>Semak Pesanan</span>
                         </button>
+                        <button type="button" onclick="toggleHeaderMenu(); shareCurrentPageLink();"
+                            class="w-full px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-100 hover:bg-slate-800 flex items-center gap-2.5 transition border-b border-slate-800">
+                            <i class="fa-solid fa-share-nodes text-emerald-400"></i>
+                            <span>Kongsi Pautan</span>
+                        </button>
                         <button type="button" onclick="toggleHeaderMenu(); toggleOwnerModal();"
                             class="w-full px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-100 hover:bg-slate-800 flex items-center gap-2.5 transition">
                             <i class="fa-solid fa-crown text-amber-400"></i>
@@ -663,12 +668,19 @@
             </div>
         </div>
 
-        <!-- Bar Semak Pesanan di Bawah Header -->
-        <div class="relative z-20 mt-2 mb-2">
+        <!-- Bar Semak Pesanan & Kongsi Pautan di Bawah Header -->
+        <div class="relative z-20 mt-2 mb-2 flex items-center gap-2">
             <button type="button" onclick="toggleOrderTrackModal()"
-                class="w-full py-2.5 px-4 rounded-xl bg-sky-950/90 hover:bg-sky-900 border border-sky-400/60 text-sky-200 text-xs sm:text-sm font-black tracking-wide flex items-center justify-center gap-2 shadow-lg transition active:scale-[0.99]">
+                class="flex-1 py-2.5 px-4 rounded-xl bg-sky-950/90 hover:bg-sky-900 border border-sky-400/60 text-sky-200 text-xs sm:text-sm font-black tracking-wide flex items-center justify-center gap-2 shadow-lg transition active:scale-[0.99]">
                 <i class="fa-solid fa-magnifying-glass-location text-sky-400"></i>
                 <span>SEMAK PESANAN</span>
+            </button>
+            <button type="button" onclick="shareCurrentPageLink()"
+                aria-label="Kongsi Pautan"
+                title="Kongsi pautan semasa kepada rakan atau pelanggan"
+                class="py-2.5 px-4 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-400/60 text-emerald-200 text-xs sm:text-sm font-black tracking-wide flex items-center justify-center gap-2 shadow-lg transition active:scale-[0.99] whitespace-nowrap">
+                <i class="fa-solid fa-share-nodes text-emerald-400"></i>
+                <span>KONGSI</span>
             </button>
         </div>
 
@@ -1279,10 +1291,149 @@
                     <i class="fa-solid fa-qrcode text-pink-400"></i>
                     <span>Pembayaran</span>
                 </button>
+                <button type="button" onclick="switchAdminTab('settings')" id="tabBtnSettings"
+                    class="col-span-3 py-2.5 px-2 rounded-xl text-[11px] sm:text-xs font-semibold border border-slate-800 bg-slate-900/80 text-slate-400 hover:text-slate-200 hover:border-slate-700 flex items-center justify-center gap-1.5 text-center leading-tight transition">
+                    <i class="fa-solid fa-sliders text-sky-400"></i>
+                    <span>Tetapan Kedai (Logo, Muzik & WhatsApp)</span>
+                </button>
             </div>
 
             <!-- KANDUNGAN TAB 1: URUS PRODUK, HARGA, VARIASI, DESKRIPSI & STOK -->
             <div id="adminTabProducts" class="p-5 space-y-6">
+
+                <!-- Borang Tambah / Kemaskini Produk -->
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 id="productFormTitle" class="text-sm font-bold text-amber-400 uppercase tracking-wider">+ Tambah Produk Baru</h3>
+                        <button type="button" id="cancelEditBtn" onclick="resetProductForm()" class="hidden text-xs text-slate-400 hover:text-white underline">
+                            Batal Edit
+                        </button>
+                    </div>
+                    <form id="adminProductForm" onsubmit="saveProduct(event)" class="space-y-3">
+                        <input type="hidden" id="editProductId" value="">
+                        <div class="grid grid-cols-1 sm:grid-cols-6 gap-3">
+                            <div class="sm:col-span-1">
+                                <label class="block text-xs text-slate-400 mb-1">Kod Produk *</label>
+                                <input type="text" id="prodCode" required placeholder="Cth: MC01" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-amber-300 font-bold uppercase">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs text-slate-400 mb-1">Nama Produk *</label>
+                                <input type="text" id="prodName" required placeholder="Cth: MERCUN BOLA 💣" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-white uppercase">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs text-slate-400 mb-1">Kategori *</label>
+                                <select id="prodCategory" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-white"></select>
+                            </div>
+                            <div class="sm:col-span-1">
+                                <label class="block text-xs text-slate-400 mb-1">Status Stok *</label>
+                                <select id="prodStock" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-white">
+                                    <option value="true">Ada Stok</option>
+                                    <option value="false">Habis Stok</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-900/70 p-3 rounded-lg border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <label for="prodStockSource" class="text-xs font-semibold text-slate-300">Label Sumber Stok (Tepi Harga) *</label>
+                            <select id="prodStockSource" class="sm:w-56 px-3 py-1.5 bg-slate-950 border border-sky-500/40 rounded-lg text-xs font-bold text-sky-300 focus:outline-none focus:border-sky-500">
+                                <option value="EJEN STOK / STOK GUDANG">EJEN STOK / STOK GUDANG</option>
+                                <option value="EJEN STOK">EJEN STOK</option>
+                                <option value="STOK GUDANG">STOK GUDANG</option>
+                            </select>
+                        </div>
+
+                        <div class="bg-slate-900/70 p-3 rounded-lg border border-slate-800 space-y-2.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Deskripsi Ringkas Produk (Pilihan)</label>
+                                <textarea id="prodDesc" rows="2" placeholder="Masukkan penerangan ringkas produk ini..." class="w-full px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Unit / Kuantiti per Kotak (Pilihan)</label>
+                                <input type="text" id="prodUnitQty" placeholder="Cth: 100 biji / kotak atau 12 pcs / pek" class="w-full px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-amber-200 focus:outline-none focus:border-amber-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Gambar Produk (Muat Naik Galeri atau URL - Pilihan)</label>
+                                <div class="flex flex-col sm:flex-row gap-2">
+                                    <label class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 border border-amber-500/50 text-amber-300 font-bold text-xs rounded-lg cursor-pointer flex items-center justify-center gap-1.5 transition active:scale-95 whitespace-nowrap">
+                                        <i class="fa-solid fa-camera"></i>
+                                        <span>Pilih Gambar dari Galeri</span>
+                                        <input type="file" id="prodImageFileInput" accept="image/*" onchange="handleLocalImageUpload(event, 'prodImage', 'prodImagePreviewBox', 320, 0.55)" class="hidden">
+                                    </label>
+                                    <input type="text" id="prodImage" oninput="updateImagePreviewFromInput('prodImage', 'prodImagePreviewBox')" placeholder="Atau tampal pautan URL gambar (https://...)" class="flex-1 px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500">
+                                </div>
+                                <div id="prodImagePreviewBox" class="hidden mt-2 flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-lg p-2">
+                                    <div class="flex items-center gap-2.5">
+                                        <img src="" alt="Pratonton Produk" class="w-12 h-12 rounded-lg object-cover border border-slate-700">
+                                        <span class="text-[11px] text-emerald-300 font-semibold">Gambar produk sedia dipaparkan</span>
+                                    </div>
+                                    <button type="button" onclick="clearUploadedImageField('prodImage', 'prodImageFileInput', 'prodImagePreviewBox')" class="px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 text-[11px] font-bold">
+                                        Buang Gambar
+                                    </button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Video Produk (Muat Naik Galeri atau URL - Pilihan)</label>
+                                <div class="flex flex-col sm:flex-row gap-2">
+                                    <label class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 border border-amber-500/50 text-amber-300 font-bold text-xs rounded-lg cursor-pointer flex items-center justify-center gap-1.5 transition active:scale-95 whitespace-nowrap">
+                                        <i class="fa-solid fa-video"></i>
+                                        <span>Pilih Video dari Galeri</span>
+                                        <input type="file" id="prodVideoFileInput" accept="video/*" onchange="handleLocalVideoUpload(event, 'prodVideo', 'prodVideoPreviewBox')" class="hidden">
+                                    </label>
+                                    <input type="text" id="prodVideo" oninput="updateVideoPreviewFromInput('prodVideo', 'prodVideoPreviewBox')" placeholder="Tampal link asal YouTube, Google Drive, atau URL MP4..." class="flex-1 px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500">
+                                </div>
+                                <div id="prodVideoPreviewBox" class="hidden mt-2 flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-lg p-2">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        <div class="w-10 h-10 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 flex items-center justify-center flex-shrink-0">
+                                            <i class="fa-solid fa-circle-play text-lg"></i>
+                                        </div>
+                                        <span class="text-[11px] text-emerald-300 font-semibold truncate">Video produk sedia dipaparkan</span>
+                                    </div>
+                                    <button type="button" onclick="clearUploadedVideoField('prodVideo', 'prodVideoFileInput', 'prodVideoPreviewBox')" class="px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 text-[11px] font-bold flex-shrink-0">
+                                        Buang Video
+                                    </button>
+                                </div>
+                                <p class="text-[10px] text-slate-400 mt-1">* Fail video dari galeri disyorkan bersaiz bawah 5MB (atau gunakan pautan URL MP4/YouTube untuk video lebih besar).</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-900/70 p-3 rounded-lg border border-slate-800 space-y-2">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <label for="prodPrice" class="text-xs font-semibold text-slate-300">Harga Produk (RM) <span class="text-slate-400 font-normal">(Kosongkan = RMnull / TBD)</span></label>
+                                <input type="number" id="prodPrice" step="0.01" min="0" placeholder="Cth: 25.00"
+                                    class="sm:w-44 px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs font-bold text-amber-300 focus:outline-none focus:border-amber-500">
+                            </div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                                <label for="prodDiscountPercent" class="text-xs font-semibold text-slate-300">Pemotongan Harga / Diskaun (%) <span class="text-slate-400 font-normal">(Pilihan)</span></label>
+                                <input type="number" id="prodDiscountPercent" step="1" min="0" max="99" placeholder="Cth: 10 (untuk 10% OFF)"
+                                    class="sm:w-44 px-3 py-1.5 bg-slate-950 border border-rose-500/40 rounded-lg text-xs font-bold text-rose-300 focus:outline-none focus:border-rose-500">
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end pt-1">
+                            <button type="submit" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm rounded-xl shadow-md transition active:scale-95">
+                                <i class="fa-solid fa-floppy-disk mr-1.5"></i>Simpan Produk
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Senarai Produk Sedia Ada -->
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-boxes-stacked text-amber-400"></i>
+                            <span>Senarai Produk Sedia Ada (<span id="adminTotalProd">0</span>)</span>
+                        </h4>
+                        <button type="button" onclick="resetToDefaultData()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-bold transition">
+                            <i class="fa-solid fa-rotate-left mr-1"></i>Reset Data Asal
+                        </button>
+                    </div>
+                    <div id="adminProductList" class="divide-y divide-slate-800 max-h-96 overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+
+            <!-- KANDUNGAN TAB BAHARU: TETAPAN KEDAI (LOGO, MUZIK & WHATSAPP) -->
+            <div id="adminTabSettings" class="hidden p-5 space-y-5">
 
                 <!-- Tetapan Logo Utama Kedai -->
                 <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
@@ -1383,135 +1534,6 @@
                     </form>
                 </div>
 
-                <!-- Borang Tambah / Kemaskini Produk -->
-                <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
-                    <div class="flex items-center justify-between mb-3">
-                        <h3 id="productFormTitle" class="text-sm font-bold text-amber-400 uppercase tracking-wider">+ Tambah Produk Baru</h3>
-                        <button type="button" id="cancelEditBtn" onclick="resetProductForm()" class="hidden text-xs text-slate-400 hover:text-white underline">
-                            Batal Edit
-                        </button>
-                    </div>
-                    <form id="adminProductForm" onsubmit="saveProduct(event)" class="space-y-3">
-                        <input type="hidden" id="editProductId" value="">
-                        <div class="grid grid-cols-1 sm:grid-cols-6 gap-3">
-                            <div class="sm:col-span-1">
-                                <label class="block text-xs text-slate-400 mb-1">Kod Produk *</label>
-                                <input type="text" id="prodCode" required placeholder="Cth: MC01" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-amber-300 font-bold uppercase">
-                            </div>
-                            <div class="sm:col-span-2">
-                                <label class="block text-xs text-slate-400 mb-1">Nama Produk *</label>
-                                <input type="text" id="prodName" required placeholder="Cth: MERCUN BOLA 💣" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-white uppercase">
-                            </div>
-                            <div class="sm:col-span-2">
-                                <label class="block text-xs text-slate-400 mb-1">Kategori *</label>
-                                <select id="prodCategory" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-white"></select>
-                            </div>
-                            <div class="sm:col-span-1">
-                                <label class="block text-xs text-slate-400 mb-1">Status Stok *</label>
-                                <select id="prodStock" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-white">
-                                    <option value="true">Ada Stok</option>
-                                    <option value="false">Habis Stok</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="bg-slate-900/70 p-3 rounded-lg border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <label for="prodStockSource" class="text-xs font-semibold text-slate-300">Label Sumber Stok (Tepi Harga) *</label>
-                            <select id="prodStockSource" class="sm:w-56 px-3 py-1.5 bg-slate-950 border border-sky-500/40 rounded-lg text-xs font-bold text-sky-300 focus:outline-none focus:border-sky-500">
-                                <option value="EJEN STOK / STOK GUDANG">EJEN STOK / STOK GUDANG</option>
-                                <option value="EJEN STOK">EJEN STOK</option>
-                                <option value="STOK GUDANG">STOK GUDANG</option>
-                            </select>
-                        </div>
-
-                        <div class="bg-slate-900/70 p-3 rounded-lg border border-slate-800 space-y-2.5">
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-300 mb-1">Deskripsi Ringkas Produk (Pilihan)</label>
-                                <textarea id="prodDesc" rows="2" placeholder="Masukkan penerangan ringkas produk ini..." class="w-full px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500"></textarea>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-300 mb-1">Unit / Kuantiti per Kotak (Pilihan)</label>
-                                <input type="text" id="prodUnitQty" placeholder="Cth: 100 biji / kotak atau 12 pcs / pek" class="w-full px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-amber-200 focus:outline-none focus:border-amber-500">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-300 mb-1">Gambar Produk (Muat Naik Galeri atau URL - Pilihan)</label>
-                                <div class="flex flex-col sm:flex-row gap-2">
-                                    <label class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 border border-amber-500/50 text-amber-300 font-bold text-xs rounded-lg cursor-pointer flex items-center justify-center gap-1.5 transition active:scale-95 whitespace-nowrap">
-                                        <i class="fa-solid fa-camera"></i>
-                                        <span>Pilih Gambar dari Galeri</span>
-                                        <input type="file" id="prodImageFileInput" accept="image/*" onchange="handleLocalImageUpload(event, 'prodImage', 'prodImagePreviewBox', 460, 0.72)" class="hidden">
-                                    </label>
-                                    <input type="text" id="prodImage" oninput="updateImagePreviewFromInput('prodImage', 'prodImagePreviewBox')" placeholder="Atau tampal pautan URL gambar (https://...)" class="flex-1 px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500">
-                                </div>
-                                <div id="prodImagePreviewBox" class="hidden mt-2 flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-lg p-2">
-                                    <div class="flex items-center gap-2.5">
-                                        <img src="" alt="Pratonton Produk" class="w-12 h-12 rounded-lg object-cover border border-slate-700">
-                                        <span class="text-[11px] text-emerald-300 font-semibold">Gambar produk sedia dipaparkan</span>
-                                    </div>
-                                    <button type="button" onclick="clearUploadedImageField('prodImage', 'prodImageFileInput', 'prodImagePreviewBox')" class="px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 text-[11px] font-bold">
-                                        Buang Gambar
-                                    </button>
-                                </div>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-300 mb-1">Video Produk (Muat Naik Galeri atau URL - Pilihan)</label>
-                                <div class="flex flex-col sm:flex-row gap-2">
-                                    <label class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 border border-amber-500/50 text-amber-300 font-bold text-xs rounded-lg cursor-pointer flex items-center justify-center gap-1.5 transition active:scale-95 whitespace-nowrap">
-                                        <i class="fa-solid fa-video"></i>
-                                        <span>Pilih Video dari Galeri</span>
-                                        <input type="file" id="prodVideoFileInput" accept="video/*" onchange="handleLocalVideoUpload(event, 'prodVideo', 'prodVideoPreviewBox')" class="hidden">
-                                    </label>
-                                    <input type="text" id="prodVideo" oninput="updateVideoPreviewFromInput('prodVideo', 'prodVideoPreviewBox')" placeholder="Tampal link asal YouTube, Google Drive, atau URL MP4..." class="flex-1 px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500">
-                                </div>
-                                <div id="prodVideoPreviewBox" class="hidden mt-2 flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-lg p-2">
-                                    <div class="flex items-center gap-2.5 min-w-0">
-                                        <div class="w-10 h-10 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 flex items-center justify-center flex-shrink-0">
-                                            <i class="fa-solid fa-circle-play text-lg"></i>
-                                        </div>
-                                        <span class="text-[11px] text-emerald-300 font-semibold truncate">Video produk sedia dipaparkan</span>
-                                    </div>
-                                    <button type="button" onclick="clearUploadedVideoField('prodVideo', 'prodVideoFileInput', 'prodVideoPreviewBox')" class="px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 text-[11px] font-bold flex-shrink-0">
-                                        Buang Video
-                                    </button>
-                                </div>
-                                <p class="text-[10px] text-slate-400 mt-1">* Fail video dari galeri disyorkan bersaiz bawah 5MB (atau gunakan pautan URL MP4/YouTube untuk video lebih besar).</p>
-                            </div>
-                        </div>
-
-                        <div class="bg-slate-900/70 p-3 rounded-lg border border-slate-800 space-y-2">
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                <label for="prodPrice" class="text-xs font-semibold text-slate-300">Harga Produk (RM) <span class="text-slate-400 font-normal">(Kosongkan = RMnull / TBD)</span></label>
-                                <input type="number" id="prodPrice" step="0.01" min="0" placeholder="Cth: 25.00"
-                                    class="sm:w-44 px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs font-bold text-amber-300 focus:outline-none focus:border-amber-500">
-                            </div>
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
-                                <label for="prodDiscountPercent" class="text-xs font-semibold text-slate-300">Pemotongan Harga / Diskaun (%) <span class="text-slate-400 font-normal">(Pilihan)</span></label>
-                                <input type="number" id="prodDiscountPercent" step="1" min="0" max="99" placeholder="Cth: 10 (untuk 10% OFF)"
-                                    class="sm:w-44 px-3 py-1.5 bg-slate-950 border border-rose-500/40 rounded-lg text-xs font-bold text-rose-300 focus:outline-none focus:border-rose-500">
-                            </div>
-                        </div>
-
-                        <div class="flex justify-end pt-1">
-                            <button type="submit" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm rounded-xl shadow-md transition active:scale-95">
-                                <i class="fa-solid fa-floppy-disk mr-1.5"></i>Simpan Produk
-                            </button>
-                        </div>
-                    </form>
-                </div>
-
-                <!-- Senarai Produk Sedia Ada -->
-                <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <h4 class="text-sm font-bold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-boxes-stacked text-amber-400"></i>
-                            <span>Senarai Produk Sedia Ada (<span id="adminTotalProd">0</span>)</span>
-                        </h4>
-                        <button type="button" onclick="resetToDefaultData()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-bold transition">
-                            <i class="fa-solid fa-rotate-left mr-1"></i>Reset Data Asal
-                        </button>
-                    </div>
-                    <div id="adminProductList" class="divide-y divide-slate-800 max-h-96 overflow-y-auto pr-1"></div>
-                </div>
             </div>
 
             <!-- KANDUNGAN TAB 2: TAMBAH / UBAH KATEGORI -->
@@ -1889,6 +1911,9 @@
                 }
             } catch (e) {
                 console.warn("Gagal menyegerakkan tetapan kedai:", e);
+                if (typeof showToast === "function") {
+                    showToast("Gagal simpan ke awan (saiz data mungkin melebihi had 1MB). Sila guna pautan URL gambar/video.", "error");
+                }
             }
         };
 
@@ -1987,31 +2012,18 @@
             "MERDEKA SHOT (BATERI)"
         ];
 
-        // Data Produk Asal (Dipadankan dengan 10 Kategori Baharu)
+        // Data Produk Asal (10 produk contoh: PRODUK 1 hingga PRODUK 10)
         const DEFAULT_PRODUCTS = [
-            { id: "p1", code: "BA01", name: "BUNGA API ASAP 🌫️", category: "BUNGA API", desc: "", variations: [{ name: "BIASA", price: null }, { name: "WARNA", price: null }] },
-            { id: "p2", code: "BA02", name: "BUNGA API BESI ✨", category: "BUNGA API", desc: "", variations: [{ name: "PENDEK", price: null }, { name: "PANJANG", price: null }] },
-            { id: "p3", code: "MC01", name: "MERCUN BOLA(SIAM) 💣", category: "LETUPAN DARAT", desc: "", variations: [{ name: "STANDARD", price: null }] },
-            { id: "p4", code: "MC02", name: "MERCUN TELUR NAGA 🐉", category: "LETUPAN DARAT", desc: "", variations: [{ name: "KECIK", price: null }, { name: "BESAR", price: null }] },
-            { id: "p5", code: "MC03", name: "MERCUN NAGA 3MINIT 🔥", category: "LETUPAN DARAT", desc: "", variations: [{ name: "STANDARD", price: null }] },
-            { id: "p6", code: "MC04", name: "MERCUN MANCIS 🧨", category: "LETUPAN DARAT", desc: "", variations: [{ name: "BIASA", price: null }, { name: "2KALI LETUP", price: null }] },
-            { id: "p7", code: "MC05", name: "MERCUN GASING 🌀", category: "LETUPAN DARAT", desc: "", variations: [{ name: "STANDARD", price: null }] },
-            { id: "p8", code: "MC06", name: "MERCUN CILIPADI 🌶️", category: "LETUPAN DARAT", desc: "", variations: [{ name: "STANDARD", price: null }] },
-            { id: "p9", code: "MC07", name: "MERCUN PAPAN 💥", category: "PAPAN CINA", desc: "", variations: [{ name: "8KAKI", price: null }, { name: "14KAKI", price: null }] },
-            { id: "p10", code: "MC08", name: "MERCUN AISKRIM 🍦", category: "LETUPAN DARAT", desc: "", variations: [{ name: "KECIK", price: null }, { name: "BESAR", price: null }] },
-            { id: "p11", code: "DR01", name: "THUNDER CLAP ⚡", category: "LETUPAN UDARA", desc: "", variations: [{ name: "STANDARD", price: null }] },
-            { id: "p12", code: "DR02", name: "DAS SHOT 🚀", category: "ROKET", desc: "", variations: [{ name: "15SHOT", price: null }, { name: "30SHOT", price: null }] },
-            { id: "p13", code: "DR03", name: "LEMANG(BANANA) 🎋", category: "LETUPAN DARAT", desc: "", variations: [{ name: "KECIL", price: null }, { name: "BESAR", price: null }] },
-            { id: "p14", code: "DR04", name: "DAS ROMAN SHOT 🕯️", category: "TONGKAT MAGIK", desc: "", variations: [{ name: "STANDARD", price: null }] },
-            { id: "p15", code: "FT01", name: "FOUNTAIN MERAK 🦚", category: "FOUNTAIN (AIR PANCUT)", desc: "", variations: [{ name: "STANDARD", price: null }] },
-            { id: "p16", code: "FT02", name: "FOUNTAIN BULAT ⛲", category: "FOUNTAIN (AIR PANCUT)", desc: "", variations: [{ name: "STANDARD", price: null }] },
-            { id: "p17", code: "FT03", name: "FOUNTAIN TIGA SEGI 🔺", category: "FOUNTAIN (AIR PANCUT)", desc: "", variations: [{ name: "STANDARD", price: null }] },
-            { id: "p18", code: "MS01", name: "16SHOT MERDEKA 🎆", category: "MERDEKA SHOT (BATERI)", desc: "", variations: [{ name: '4"', price: null }, { name: '5"', price: null }] },
-            { id: "p19", code: "MS02", name: "25SHOT MERDEKA 🎇", category: "MERDEKA SHOT (BATERI)", desc: "", variations: [{ name: '4"', price: null }, { name: '5"', price: null }] },
-            { id: "p20", code: "MS03", name: "36SHOT MERDEKA 🎆", category: "MERDEKA SHOT (BATERI)", desc: "", variations: [{ name: '4"', price: null }, { name: '5"', price: null }] },
-            { id: "p21", code: "MS04", name: "49SHOT MERDEKA 🎇", category: "MERDEKA SHOT (BATERI)", desc: "", variations: [{ name: '4"', price: null }, { name: '5"', price: null }] },
-            { id: "p22", code: "MS05", name: "138SHOT MERDEKA 🎆", category: "MERDEKA SHOT (BATERI)", desc: "", variations: [{ name: '4"', price: null }, { name: '5"', price: null }] },
-            { id: "p23", code: "PR01", name: "COMING SOON 🎁", category: "COMBO RAYA", desc: "", isComingSoon: true, variations: [{ name: "AKAN DATANG", price: null }] }
+            { id: "p1", code: "PR01", name: "PRODUK 1", category: "COMBO RAYA", desc: "Produk contoh 1", inStock: true, stockSource: "EJEN STOK / STOK GUDANG", variations: [{ name: "STANDARD", price: 10.00 }] },
+            { id: "p2", code: "PR02", name: "PRODUK 2", category: "COMBO RAYA", desc: "Produk contoh 2", inStock: true, stockSource: "EJEN STOK / STOK GUDANG", variations: [{ name: "STANDARD", price: 20.00 }] },
+            { id: "p3", code: "PR03", name: "PRODUK 3", category: "POP POPO", desc: "Produk contoh 3", inStock: true, stockSource: "EJEN STOK / STOK GUDANG", variations: [{ name: "STANDARD", price: 30.00 }] },
+            { id: "p4", code: "PR04", name: "PRODUK 4", category: "BUNGA API", desc: "Produk contoh 4", inStock: true, stockSource: "EJEN STOK / STOK GUDANG", variations: [{ name: "STANDARD", price: 40.00 }] },
+            { id: "p5", code: "PR05", name: "PRODUK 5", category: "ROKET", desc: "Produk contoh 5", inStock: true, stockSource: "EJEN STOK / STOK GUDANG", variations: [{ name: "STANDARD", price: 50.00 }] },
+            { id: "p6", code: "PR06", name: "PRODUK 6", category: "LETUPAN DARAT", desc: "Produk contoh 6", inStock: true, stockSource: "EJEN STOK / STOK GUDANG", variations: [{ name: "STANDARD", price: 60.00 }] },
+            { id: "p7", code: "PR07", name: "PRODUK 7", category: "FOUNTAIN (AIR PANCUT)", desc: "Produk contoh 7", inStock: true, stockSource: "EJEN STOK / STOK GUDANG", variations: [{ name: "STANDARD", price: 70.00 }] },
+            { id: "p8", code: "PR08", name: "PRODUK 8", category: "TONGKAT MAGIK", desc: "Produk contoh 8", inStock: true, stockSource: "EJEN STOK / STOK GUDANG", variations: [{ name: "STANDARD", price: 80.00 }] },
+            { id: "p9", code: "PR09", name: "PRODUK 9", category: "LETUPAN UDARA", desc: "Produk contoh 9", inStock: true, stockSource: "EJEN STOK / STOK GUDANG", variations: [{ name: "STANDARD", price: 90.00 }] },
+            { id: "p10", code: "PR10", name: "PRODUK 10", category: "PAPAN CINA", desc: "Produk contoh 10", inStock: true, stockSource: "EJEN STOK / STOK GUDANG", variations: [{ name: "STANDARD", price: 100.00 }] }
         ];
 
         // Keadaan Aplikasi (State)
@@ -2022,8 +2034,8 @@
         let usedWheelPhones = {};
         let selectedCategory = "SEMUA PRODUK";
         let selectedVariations = {};
-        const PRODUCTS_PER_PAGE = 8;
-        const CATEGORIES_PER_PAGE = 3;
+        const PRODUCTS_PER_PAGE = 10;
+        const CATEGORIES_PER_PAGE = 5;
         let currentProductPage = 1;
         let currentCategoryPage = 1;
 
@@ -2036,7 +2048,7 @@
         // Keadaan Duit Raya Rider (Seikhlas Hati)
         let riderTipMode = ""; // "", "1", "3", "custom"
         let riderTipAmount = 0;
-// ... existing code ... -->
+
         function clearCart() {
             cart = [];
             activeSpinResult = null;
@@ -2057,7 +2069,6 @@
             const customInput = document.getElementById("riderTipCustomInput");
 
             if (modeStr !== "custom" && riderTipMode === modeStr) {
-                // Tekan sekali lagi untuk buang pilihan
                 riderTipMode = "";
                 riderTipAmount = 0;
             } else if (modeStr === "custom" && riderTipMode === "custom") {
@@ -2269,12 +2280,10 @@
             const modal = document.getElementById("welcomeGuideModal");
             if (modal) modal.classList.add("hidden");
 
-            // Mulakan muzik latar selepas interaksi pertama pengguna
             if (bgMusicUrl && bgMusicEnabled) {
                 bgMusicAudio.play().catch(() => {});
             }
 
-            // Lancarkan animasi roket bunga api & letupan teks SELAMAT HARI RAYA 2027
             if (typeof triggerRayaIntroFirework === "function") {
                 triggerRayaIntroFirework();
             }
@@ -2284,15 +2293,18 @@
         }
 
         function saveProductsAndCategories() {
+            let localSaved = true;
             try {
                 localStorage.setItem(STORAGE_KEY_CATEGORIES, JSON.stringify(categories));
                 localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(products));
             } catch (e) {
+                localSaved = false;
                 console.warn("Storan tempatan penuh:", e);
             }
             if (typeof window.pushStoreStateToCloud === "function") {
                 window.pushStoreStateToCloud();
             }
+            return localSaved;
         }
 
         function saveCartToStorage() {
@@ -2650,7 +2662,6 @@
                     ctx.clearRect(0, 0, w, h);
                     ctx.drawImage(img, 0, 0, w, h);
 
-                    // Tukar latar belakang hitam pekat menjadi lutsinar untuk logo utama (.png)
                     if (outputMime === "image/png" && targetInputId === "brandLogoUrlInput") {
                         const imgData = ctx.getImageData(0, 0, w, h);
                         const d = imgData.data;
@@ -2890,7 +2901,7 @@
             }
         };
 
-        // Tab Kategori Pilihan (selamat jika tiada bekas #categoryTabs)
+        // Tab Kategori Pilihan
         function renderCategoryTabs() {
             const container = document.getElementById("categoryTabs");
             if (!container) return;
@@ -3048,8 +3059,8 @@
                 const sectionsHtml = pageCats.map((cat, idx) => {
                     const catItems = products.filter(p => p.category === cat);
                     if (catItems.length === 0) return "";
-                    const previewItems = catItems.slice(0, 5);
-                    const hasMore = catItems.length > 5;
+                    const previewItems = catItems.slice(0, 10);
+                    const hasMore = catItems.length > 10;
                     const accent = categoryAccents[(startCatIdx + idx) % categoryAccents.length];
                     const safeCat = cat.replace(/'/g, "\\'");
 
@@ -3627,14 +3638,12 @@ ${semakLink}${footerNote ? `\n\n_${footerNote}_` : ""}`;
             }
         }
 
-        // Kesan pautan terus ke tab SEMAK PESANAN (?semak=NO_ORDER)
         function detectOrderTrackFromUrl() {
             try {
                 const params = new URLSearchParams(window.location.search);
                 const orderParam = (params.get("semak") || params.get("order") || "").trim();
                 if (!orderParam) return;
 
-                // Tutup pop-up panduan mula supaya ejen terus nampak tab Semak Pesanan
                 const welcomeModal = document.getElementById("welcomeGuideModal");
                 if (welcomeModal) welcomeModal.classList.add("hidden");
 
@@ -3716,6 +3725,45 @@ ${semakLink}${footerNote ? `\n\n_${footerNote}_` : ""}`;
                 showToast(`Pautan khas ejen ${agentName} berjaya disalin!`, "success");
             } catch (err) {
                 showToast(`Gagal menyalin pautan: ${link}`, "error");
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // Kongsi Pautan Semasa (Akan kekalkan pautan ejen ?ref=... jika sedang digunakan)
+        function shareCurrentPageLink() {
+            const currentUrl = window.location.href;
+            const refTag = lockedReferralAgent ? ` (Ejen: ${lockedReferralAgent})` : "";
+            const shareTitle = "ABANG MERCUN (TELUK GONG)";
+            const shareText = `Jom tengok katalog mercun raya ABANG MERCUN (TELUK GONG)${refTag}! 🧨🎆`;
+
+            if (navigator.share) {
+                navigator.share({
+                    title: shareTitle,
+                    text: shareText,
+                    url: currentUrl
+                }).catch(() => {
+                    // Jika pengguna batal tetingkap share, tidak perlu papar ralat
+                });
+                return;
+            }
+
+            // Fallback: Salin ke papan keratan menggunakan execCommand('copy')
+            const tempInput = document.createElement("textarea");
+            tempInput.value = currentUrl;
+            tempInput.style.position = "fixed";
+            tempInput.style.opacity = "0";
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand("copy");
+                showToast(
+                    lockedReferralAgent
+                        ? `Pautan ejen (${lockedReferralAgent}) berjaya disalin! Sedia untuk dikongsi.`
+                        : "Pautan laman berjaya disalin! Sedia untuk dikongsi.",
+                    "success"
+                );
+            } catch (err) {
+                showToast(`Gagal menyalin pautan: ${currentUrl}`, "error");
             }
             document.body.removeChild(tempInput);
         }
@@ -4477,9 +4525,9 @@ ${semakLink}${footerNote ? `\n\n_${footerNote}_` : ""}`;
             }
         });
 
-        // Tukar Tab Panel Pemilik (Susunan 3 Kategori Satu Barisan)
+        // Tukar Tab Panel Pemilik (Susunan Kemas + Tab Tetapan Kedai)
         function switchAdminTab(tab) {
-            const tabs = ["products", "categories", "history", "wheel", "commission", "payment"];
+            const tabs = ["products", "categories", "history", "wheel", "commission", "payment", "settings"];
             tabs.forEach(t => {
                 const cap = t.charAt(0).toUpperCase() + t.slice(1);
                 const panel = document.getElementById(`adminTab${cap}`);
@@ -4487,9 +4535,10 @@ ${semakLink}${footerNote ? `\n\n_${footerNote}_` : ""}`;
                 const isActive = t === tab;
                 panel?.classList.toggle("hidden", !isActive);
                 if (btn) {
+                    const spanClass = t === "settings" ? "col-span-3 flex items-center justify-center gap-1.5" : "flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5";
                     btn.className = isActive
-                        ? "py-2.5 px-1.5 sm:px-2 rounded-xl text-[11px] sm:text-xs font-bold border border-amber-500/70 bg-amber-500/20 text-amber-300 shadow-md shadow-amber-500/10 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 text-center leading-tight transition"
-                        : "py-2.5 px-1.5 sm:px-2 rounded-xl text-[11px] sm:text-xs font-semibold border border-slate-800 bg-slate-900/80 text-slate-400 hover:text-slate-200 hover:border-slate-700 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 text-center leading-tight transition";
+                        ? `py-2.5 px-1.5 sm:px-2 rounded-xl text-[11px] sm:text-xs font-bold border border-amber-500/70 bg-amber-500/20 text-amber-300 shadow-md shadow-amber-500/10 ${spanClass} text-center leading-tight transition`
+                        : `py-2.5 px-1.5 sm:px-2 rounded-xl text-[11px] sm:text-xs font-semibold border border-slate-800 bg-slate-900/80 text-slate-400 hover:text-slate-200 hover:border-slate-700 ${spanClass} text-center leading-tight transition`;
                 }
             });
             if (tab === "products") safeRun(renderAdminProductList, "renderAdminProductList");
@@ -4501,6 +4550,11 @@ ${semakLink}${footerNote ? `\n\n_${footerNote}_` : ""}`;
             }
             if (tab === "commission") safeRun(renderCommissionDashboard, "renderCommissionDashboard");
             if (tab === "payment") safeRun(applyPaymentInfo, "applyPaymentInfo");
+            if (tab === "settings") {
+                safeRun(applyBrandLogo, "applyBrandLogo");
+                safeRun(applyBgMusic, "applyBgMusic");
+                safeRun(applyStoreInfo, "applyStoreInfo");
+            }
         }
 
         function populateCategorySelect() {
@@ -4561,38 +4615,56 @@ ${semakLink}${footerNote ? `\n\n_${footerNote}_` : ""}`;
 
         function saveProduct(e) {
             e.preventDefault();
-            const editId = document.getElementById("editProductId").value.trim();
-            const code = document.getElementById("prodCode").value.trim().toUpperCase();
-            const name = document.getElementById("prodName").value.trim().toUpperCase();
-            const category = document.getElementById("prodCategory").value;
-            const inStock = document.getElementById("prodStock").value === "true";
-            const stockSource = document.getElementById("prodStockSource")?.value || "EJEN STOK / STOK GUDANG";
-            const desc = document.getElementById("prodDesc").value.trim();
-            const unitQty = document.getElementById("prodUnitQty").value.trim();
-            const image = document.getElementById("prodImage").value.trim();
-            const video = document.getElementById("prodVideo").value.trim();
-            const rawPrice = document.getElementById("prodPrice").value.trim();
-            const price = rawPrice === "" ? null : parseFloat(rawPrice);
-            const discountPercent = parseFloat(document.getElementById("prodDiscountPercent").value) || 0;
+            try {
+                const editId = document.getElementById("editProductId").value.trim();
+                const code = document.getElementById("prodCode").value.trim().toUpperCase();
+                const name = document.getElementById("prodName").value.trim().toUpperCase();
+                const category = document.getElementById("prodCategory").value;
+                const inStock = document.getElementById("prodStock").value === "true";
+                const stockSource = document.getElementById("prodStockSource")?.value || "EJEN STOK / STOK GUDANG";
+                const desc = document.getElementById("prodDesc").value.trim();
+                const unitQty = document.getElementById("prodUnitQty").value.trim();
+                const image = document.getElementById("prodImage").value.trim();
+                const video = document.getElementById("prodVideo").value.trim();
+                const rawPrice = document.getElementById("prodPrice").value.trim();
+                const price = rawPrice === "" ? null : parseFloat(rawPrice);
+                const discountPercent = parseFloat(document.getElementById("prodDiscountPercent").value) || 0;
 
-            const newData = {
-                code, name, category, inStock, stockSource, desc, unitQty, image, video, discountPercent,
-                variations: [{ name: "STANDARD", price }]
-            };
+                const newData = {
+                    code, name, category, inStock, stockSource, desc, unitQty, image, video, discountPercent,
+                    variations: [{ name: "STANDARD", price }]
+                };
 
-            if (editId) {
-                const idx = products.findIndex(p => p.id === editId);
-                if (idx !== -1) products[idx] = { ...products[idx], ...newData };
-                showToast("Produk berjaya dikemaskini!", "success");
-            } else {
-                products.push({ id: "p_" + Date.now(), ...newData });
-                showToast("Produk baru berjaya ditambah!", "success");
+                if (editId) {
+                    const idx = products.findIndex(p => p.id === editId);
+                    if (idx === -1) {
+                        showToast("Gagal: Produk untuk dikemaskini tidak ditemui.", "error");
+                        return;
+                    }
+                    products[idx] = { ...products[idx], ...newData };
+                } else {
+                    products.push({ id: "p_" + Date.now(), ...newData });
+                }
+
+                const isSaved = saveProductsAndCategories();
+                if (!isSaved) {
+                    showToast("Gagal menambah produk! Storan peranti penuh (sila guna pautan URL gambar/video).", "error");
+                    return;
+                }
+
+                resetProductForm();
+                renderProducts();
+                renderAdminProductList();
+                showToast(
+                    editId
+                        ? `Produk "${name}" berjaya dikemaskini!`
+                        : `Produk baru "${name}" berjaya ditambah!`,
+                    "success"
+                );
+            } catch (err) {
+                console.error("Ralat semasa menyimpan produk:", err);
+                showToast("Gagal menyimpan produk! Sila semak semula maklumat yang diisi.", "error");
             }
-
-            saveProductsAndCategories();
-            resetProductForm();
-            renderProducts();
-            renderAdminProductList();
         }
 
         function renderAdminProductList() {
@@ -5040,7 +5112,6 @@ ${semakLink}${footerNote ? `\n\n_${footerNote}_` : ""}`;
             }
             window.spawnCustomFireworkBurst = spawnBurst;
 
-            // Fungsi Letupan Bunga Api TikTok (Cyan, Merah Jambu & Putih) sebelum buka pautan
             window.handleTiktokClick = function (e) {
                 if (e) e.preventDefault();
                 const btn = document.getElementById("floatingTiktokBtn");
@@ -5055,12 +5126,10 @@ ${semakLink}${footerNote ? `\n\n_${footerNote}_` : ""}`;
                     cy = rect.top + rect.height / 2;
                 }
 
-                // 3 letupan kecil berturutan warna neon TikTok
                 spawnBurst(cx, cy, 34, tiktokColors);
                 setTimeout(() => spawnBurst(cx + 28, cy - 36, 20, tiktokColors), 120);
                 setTimeout(() => spawnBurst(cx - 18, cy - 50, 20, tiktokColors), 220);
 
-                // Buka pautan TikTok selepas percikan bunga api bermula
                 setTimeout(() => {
                     window.open(targetUrl, "_blank", "noopener,noreferrer");
                 }, 480);
@@ -5068,7 +5137,6 @@ ${semakLink}${footerNote ? `\n\n_${footerNote}_` : ""}`;
 
             setInterval(() => spawnBurst(), 2600);
 
-            // Pancaran bunga api interaktif apabila pengguna menekan / menyentuh skrin
             window.addEventListener("pointerdown", (e) => {
                 spawnBurst(e.clientX, e.clientY, 22);
             }, { passive: true });
